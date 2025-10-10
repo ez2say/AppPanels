@@ -1,5 +1,7 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using App.Contracts;
 using App.RQ;
 using App.Weather.Data;
 using Newtonsoft.Json;
@@ -40,19 +42,19 @@ namespace App.Weather.Services
                 if (cancellationToken.IsCancellationRequested)
                 {
                     webRequest.Abort();
-                    throw new System.OperationCanceledException(cancellationToken);
+                    throw new OperationCanceledException(cancellationToken);
                 }
 
                 if (webRequest.result != UnityWebRequest.Result.Success)
                 {
-                    throw new System.Exception($"Weather request failed: {webRequest.error}");
+                    throw new Exception($"Weather request failed: {webRequest.error}");
                 }
 
                 var jsonResponse = webRequest.downloadHandler.text;
                 var weatherData = JsonConvert.DeserializeObject<WeatherData>(jsonResponse);
 
                 return weatherData?.Properties?.Periods?[0]
-                    ?? throw new System.Exception("No weather data available");
+                    ?? throw new Exception("No weather data available");
             }
         }
     }

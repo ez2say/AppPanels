@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 
-namespace App.UI.Views
+namespace App.UI.Core
 {
     public class TabNavigationView : MonoBehaviour
     {

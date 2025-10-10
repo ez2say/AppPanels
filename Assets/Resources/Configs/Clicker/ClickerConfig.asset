@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9585db1a091381b40b5c36fc3cca5b40, type: 3}
+  m_Name: ClickerConfig
+  m_EditorClassIdentifier: 
+  _energyColor: {r: 0.52331793, g: 0.52331793, b: 0.754717, a: 1}
+  _sliderFillColor: {r: 0.45612317, g: 0.5751773, b: 0.7735849, a: 1}
+  _sliderBackgroundColor: {r: 0.33396876, g: 0.25992346, b: 0.5566038, a: 1}
+  _coinClickSound: {fileID: 8300000, guid: a3e1bd46f2e70ef4e9b95ba7757312d6, type: 3}
+  _clickParticle: {fileID: 6020216388123951386, guid: 4c4a0f4184b1cef4981f04a43f2a4855, type: 3}
+  _buttonScaleAnimationDuration: 0.1
+  _buttonScaleMultiplier: 0.9

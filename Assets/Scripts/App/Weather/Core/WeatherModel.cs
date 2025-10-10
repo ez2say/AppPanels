@@ -1,7 +1,7 @@
 using App.Contracts;
 using System;
 
-namespace App.Weather.Models
+namespace App.Weather.Core
 {
     [Serializable]
     public class WeatherModel:IWeatherModel

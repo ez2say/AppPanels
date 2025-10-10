@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace App.RQ
+namespace App.Contracts
 {
     public interface IRequest<T>
     {

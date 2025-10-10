@@ -1,16 +1,17 @@
+using App.Clicker.Core;
 using App.Contracts;
-using App.UI.Views;
-using App.Weather.Core.Controllers;
+using App.Weather.Core;
 using System;
 using UnityEngine;
 using Zenject;
 
-namespace App.UI.Controllers
+namespace App.UI.Core
 {
     public class TabNavigationController : IInitializable, IDisposable, ITickable
     {
         private readonly TabNavigationView _tabNavigationView;
         private readonly WeatherController _weatherController;
+        private readonly ClickerController _clickerController;
         private readonly ITabController[] _tabControllers;
 
         private int _currentTabIndex = -1;
@@ -18,14 +19,16 @@ namespace App.UI.Controllers
         [Inject]
         public TabNavigationController(
             TabNavigationView tabNavigationView,
-            WeatherController weatherController)
+            WeatherController weatherController,
+            ClickerController clickerController)
         {
             _tabNavigationView = tabNavigationView;
             _weatherController = weatherController;
+            _clickerController = clickerController;
 
             _tabControllers = new ITabController[]
             {
-                null,
+                _clickerController,
                 _weatherController,
                 null
             };
@@ -67,7 +70,7 @@ namespace App.UI.Controllers
             }
             else
             {
-                Debug.LogWarning($"TabNavigationController: Tab index {_currentTabIndex} is out of range");
+                throw new Exception($"TabNavigationController: Tab index {_currentTabIndex} is out of range");
             }
         }
 

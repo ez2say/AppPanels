@@ -1,14 +1,13 @@
 ﻿using App.Contracts;
 using App.Weather.Data;
 using App.Weather.Services;
-using App.Weather.UI;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 
-namespace App.Weather.Core.Controllers
+namespace App.Weather.Core
 {
     public class WeatherController : IInitializable, IDisposable, ITabController
     {
@@ -29,8 +28,6 @@ namespace App.Weather.Core.Controllers
             _weatherModel = weatherModel;
             _weatherView = weatherView;
             _weatherService = weatherService;
-
-            Debug.Log("WeatherController: Created");
         }
 
         public void Initialize()
@@ -66,14 +63,14 @@ namespace App.Weather.Core.Controllers
                 RequestWeatherUpdate();
                 _timeSinceLastRequest = 0f;
             }
-            UpdateView();
+
         }
 
         private async void RequestWeatherUpdate()
         {
             CancelPendingRequests();
             _weatherRequestCts = new CancellationTokenSource();
-
+                        UpdateView();
             try
             {
                 var weatherPeriod = await _weatherService.GetWeatherAsync(_weatherRequestCts.Token);
@@ -81,14 +78,15 @@ namespace App.Weather.Core.Controllers
             }
             catch (OperationCanceledException)
             {
-                Debug.Log("WeatherController: Request cancelled");
+                throw new Exception("WeatherController: Request cancelled");
             }
             catch (Exception ex)
             {
-                Debug.LogError($"WeatherController: Request failed - {ex.Message}");
                 _weatherModel.CurrentWeather = "Ошибка загрузки";
                 _weatherModel.WeatherIcon = "?";
+                throw new Exception($"WeatherController: Request failed - {ex.Message}");
             }
+            UpdateView();
         }
 
         private void UpdateWeatherData(WeatherPeriod weatherPeriod)
@@ -106,7 +104,6 @@ namespace App.Weather.Core.Controllers
         {
             if (string.IsNullOrEmpty(iconUrl))
             {
-                Debug.LogWarning("WeatherController: Icon URL is empty");
                 return "default";
             }
 
@@ -133,7 +130,6 @@ namespace App.Weather.Core.Controllers
             if (iconUrlLower.Contains("wind"))
                 return "cloudy";
 
-            Debug.LogWarning($"WeatherController: Unknown weather type in URL: {iconUrl}");
             return "default";
         }
 
@@ -148,7 +144,6 @@ namespace App.Weather.Core.Controllers
         {
             _weatherModel.OnWeatherChanged -= UpdateView;
             CancelPendingRequests();
-            Debug.Log("WeatherController: Disposed");
         }
     }
 }

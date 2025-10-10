@@ -1,26 +1,26 @@
 using UnityEngine;
 using Zenject;
-using App.UI.Views;
 using App.RQ;
-using App.UI.Controllers;
-using App.Weather.UI;
 using App.Contracts;
 using App.Weather.Services;
-using App.Weather.Core.Controllers;
-using App.Weather.Models;
+using App.UI.Core;
+using App.Weather.Core;
+using App.Clicker.Core;
 
-namespace Infrastructure.Installers
+namespace App.Core
 {
     public class SceneInstaller : MonoInstaller
     {
         [SerializeField] private TabNavigationView _tabNavigationView;
         [SerializeField] private WeatherView _weatherView;
+        [SerializeField] private ClickerView _clickerView;
 
         public override void InstallBindings()
         {
             BindInfrastructure();
             BindNavigation();
             BindWeather();
+            BindClicker();
         }
 
         private void BindInfrastructure()
@@ -40,6 +40,13 @@ namespace Infrastructure.Installers
             Container.Bind<IWeatherModel>().To<WeatherModel>().AsTransient();
             Container.Bind<WeatherService>().AsSingle();
             Container.Bind<WeatherController>().AsTransient();
+        }
+
+        private void BindClicker()
+        {
+            Container.Bind<ClickerView>().FromInstance(_clickerView);
+            Container.Bind<IClickerModel>().To<ClickerModel>().AsTransient();
+            Container.BindInterfacesAndSelfTo<ClickerController>().AsSingle();
         }
     }
 }

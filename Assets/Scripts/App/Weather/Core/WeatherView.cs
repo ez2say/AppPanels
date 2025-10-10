@@ -2,24 +2,32 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
+using Zenject;
+using App.Weather.Config;
 
-namespace App.Weather.UI
+namespace App.Weather.Core
 {
     public class WeatherView : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI _weatherText;
         [SerializeField] private Image _weatherIconImage;
-
+        private WeatherConfig _weatherConfig;
         private Tween _currentAnimation;
+
+        [Inject]
+        public void Construct(WeatherConfig weatherConfig)
+        {
+            _weatherConfig = weatherConfig;
+        }
 
         public void UpdateWeatherDisplay(string weatherText, string weatherType)
         {
             _weatherText.text = weatherText;
-
             _currentAnimation?.Kill();
 
-            var sprite = Resources.Load<Sprite>($"Weather/Icons/{weatherType}");
-            _weatherIconImage.sprite = sprite;
+            var weatherEffect = _weatherConfig.GetWeatherEffect(weatherType);
+
+            _weatherIconImage.sprite = weatherEffect.icon;
 
             AnimateWeatherIcon(weatherType);
         }

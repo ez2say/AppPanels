@@ -14,28 +14,23 @@ namespace App.Weather.Config
         {
             if (string.IsNullOrEmpty(weatherType))
             {
-                Debug.LogWarning($"WeatherConfig: weatherType is null or empty, returning default");
                 return defaultEffect;
             }
 
             string searchType = weatherType.ToLower();
-            Debug.Log($"WeatherConfig: Searching for weather type '{searchType}' in {weatherEffects.Count} effects");
 
             foreach (var effect in weatherEffects)
             {
                 if (effect == null) continue;
 
-                string effectAnimationName = effect.animationName?.ToLower() ?? "";
-                Debug.Log($"WeatherConfig: Checking effect '{effect.name}' with animation '{effectAnimationName}' against '{searchType}'");
+                string effectAnimationName = effect.name?.ToLower() ?? "";
 
                 if (effectAnimationName.Contains(searchType))
                 {
-                    Debug.Log($"WeatherConfig: Found match - {effect.name}");
                     return effect;
                 }
             }
 
-            Debug.LogWarning($"WeatherConfig: No match found for '{weatherType}', returning default");
             return defaultEffect;
         }
     }

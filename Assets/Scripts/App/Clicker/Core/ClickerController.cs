@@ -8,34 +8,45 @@ namespace App.Clicker.Core
 {
     public class ClickerController : IInitializable, IDisposable, ITickable, ITabController
     {
-        private const float AUTO_CLICK_INTERVAL = 3f;
-
         private readonly IClickerModel _clickerModel;
-        private readonly ClickerView _clickerView;
+        private readonly IClickerView _clickerView;
+        private readonly IClickerEffectService _effectsService;
+        private readonly float _autoClickInterval;
 
         private float _autoClickTimer;
         private bool _isActiveTab;
 
         [Inject]
         public ClickerController(
-        IClickerModel clickerModel,
-        ClickerView clickerView)
+            IClickerModel clickerModel,
+            IClickerView clickerView,
+            IClickerEffectService effectsService,
+            ClickerConfig config)
         {
             _clickerModel = clickerModel;
             _clickerView = clickerView;
+            _effectsService = effectsService;
+            _autoClickInterval = config.AutoClickInterval;
         }
 
         public void Initialize()
         {
             _clickerModel.OnDataChanged += UpdateView;
             _clickerView.CoinButton.onClick.AddListener(OnCoinClick);
-            UpdateView();
         }
 
         public void SetActive(bool active)
         {
             _isActiveTab = active;
-            _clickerView.gameObject.SetActive(active);
+            if (active)
+            {
+                _clickerView.Show();
+            }
+            else
+            {
+                _clickerView.Hide();
+            }
+            UpdateView();
         }
 
         public void Tick()
@@ -45,19 +56,28 @@ namespace App.Clicker.Core
             _clickerModel.UpdateEnergy(Time.deltaTime);
 
             _autoClickTimer += Time.deltaTime;
-            if (_autoClickTimer >= AUTO_CLICK_INTERVAL)
+            if (_autoClickTimer >= _autoClickInterval)
             {
-                _clickerView.CoinButton.onClick.Invoke();
+                OnCoinClick();
                 _autoClickTimer = 0f;
             }
-
             UpdateView();
         }
 
         private void OnCoinClick()
         {
-            _clickerModel.AddCoin();
-            _clickerView.PlayCoinClickEffects();
+            try
+            {
+                _clickerModel.AddCoin();
+                _effectsService.PlayClickEffects(
+                    _clickerView.CoinButtonPosition,
+                    _clickerView.CoinButton.transform
+                );
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e.Message);
+            }
         }
 
         private void UpdateView()

@@ -9,7 +9,7 @@ using UnityEngine.Networking;
 
 namespace App.Weather.Services
 {
-    public class WeatherService
+    public class WeatherService:IWeatherService
     {
         private readonly RequestQueue _requestQueue;
         private const string WEATHER_API_URL = "https://api.weather.gov/gridpoints/TOP/32,81/forecast";

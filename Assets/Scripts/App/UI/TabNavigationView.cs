@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System;
+using App.Contracts;
 
-namespace App.UI.Core
+namespace App.UI
 {
-    public class TabNavigationView : MonoBehaviour
+    public class TabNavigationView : MonoBehaviour, ITabNavigationView
     {
         [SerializeField] private Button _clickerTabButton;
         [SerializeField] private Button _weatherTabButton;

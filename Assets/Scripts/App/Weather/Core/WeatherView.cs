@@ -4,10 +4,11 @@ using TMPro;
 using DG.Tweening;
 using Zenject;
 using App.Weather.Config;
+using App.Contracts;
 
 namespace App.Weather.Core
 {
-    public class WeatherView : MonoBehaviour
+    public class WeatherView : MonoBehaviour, IWeatherView
     {
         [SerializeField] private TextMeshProUGUI _weatherText;
         [SerializeField] private Image _weatherIconImage;
@@ -27,7 +28,7 @@ namespace App.Weather.Core
 
             var weatherEffect = _weatherConfig.GetWeatherEffect(weatherType);
 
-            _weatherIconImage.sprite = weatherEffect.icon;
+            _weatherIconImage.sprite = weatherEffect.Icon;
 
             AnimateWeatherIcon(weatherType);
         }

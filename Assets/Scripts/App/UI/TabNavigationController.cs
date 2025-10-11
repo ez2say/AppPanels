@@ -1,36 +1,40 @@
 using App.Clicker.Core;
 using App.Contracts;
+using App.Dogs.Core;
 using App.Weather.Core;
 using System;
 using UnityEngine;
 using Zenject;
 
-namespace App.UI.Core
+namespace App.UI
 {
-    public class TabNavigationController : IInitializable, IDisposable, ITickable
+    public class TabNavigationController : IInitializable, IDisposable
     {
-        private readonly TabNavigationView _tabNavigationView;
+        private readonly ITabNavigationView _tabNavigationView;
         private readonly WeatherController _weatherController;
         private readonly ClickerController _clickerController;
+        private readonly DogBreedsController _dogBreedsController;
         private readonly ITabController[] _tabControllers;
 
         private int _currentTabIndex = -1;
 
         [Inject]
         public TabNavigationController(
-            TabNavigationView tabNavigationView,
+            ITabNavigationView tabNavigationView,
             WeatherController weatherController,
-            ClickerController clickerController)
+            ClickerController clickerController,
+            DogBreedsController dogBreedsController)
         {
             _tabNavigationView = tabNavigationView;
             _weatherController = weatherController;
             _clickerController = clickerController;
+            _dogBreedsController = dogBreedsController;
 
             _tabControllers = new ITabController[]
             {
                 _clickerController,
                 _weatherController,
-                null
+                _dogBreedsController
             };
         }
 
@@ -39,18 +43,6 @@ namespace App.UI.Core
             _tabNavigationView.OnTabSelected += SwitchToTab;
 
 
-        }
-
-        public void Tick()
-        {
-            if (_currentTabIndex >= 0 && _currentTabIndex < _tabControllers.Length)
-            {
-                var controller = _tabControllers[_currentTabIndex];
-                if (controller is WeatherController weatherController)
-                {
-                    weatherController.Update();
-                }
-            }
         }
 
         private void SwitchToTab(int tabIndex)

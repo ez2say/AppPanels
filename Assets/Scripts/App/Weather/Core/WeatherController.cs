@@ -1,6 +1,6 @@
 ﻿using App.Contracts;
+using App.Weather.Config;
 using App.Weather.Data;
-using App.Weather.Services;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,11 +9,12 @@ using Zenject;
 
 namespace App.Weather.Core
 {
-    public class WeatherController : IInitializable, IDisposable, ITabController
+    public class WeatherController : IInitializable, IDisposable, ITabController, ITickable
     {
         private readonly IWeatherModel _weatherModel;
-        private readonly WeatherView _weatherView;
-        private readonly WeatherService _weatherService;
+        private readonly IWeatherView _weatherView;
+        private readonly IWeatherService _weatherService;
+        private readonly WeatherConfig _weatherConfig;
 
         private CancellationTokenSource _weatherRequestCts;
         private bool _isActiveTab;
@@ -22,12 +23,14 @@ namespace App.Weather.Core
         [Inject]
         public WeatherController(
             IWeatherModel weatherModel,
-            WeatherView weatherView,
-            WeatherService weatherService)
+            IWeatherView weatherView,
+            IWeatherService weatherService,
+            WeatherConfig weatherConfig)
         {
             _weatherModel = weatherModel;
             _weatherView = weatherView;
             _weatherService = weatherService;
+            _weatherConfig = weatherConfig;
         }
 
         public void Initialize()
@@ -52,25 +55,23 @@ namespace App.Weather.Core
             }
         }
 
-        public void Update()
+        public void Tick()
         {
             if (!_isActiveTab) return;
 
             _timeSinceLastRequest += Time.deltaTime;
-
             if (_timeSinceLastRequest >= 5f)
             {
                 RequestWeatherUpdate();
                 _timeSinceLastRequest = 0f;
             }
-
         }
 
         private async void RequestWeatherUpdate()
         {
             CancelPendingRequests();
             _weatherRequestCts = new CancellationTokenSource();
-                        UpdateView();
+
             try
             {
                 var weatherPeriod = await _weatherService.GetWeatherAsync(_weatherRequestCts.Token);
@@ -82,17 +83,17 @@ namespace App.Weather.Core
             }
             catch (Exception ex)
             {
-                _weatherModel.CurrentWeather = "Ошибка загрузки";
-                _weatherModel.WeatherIcon = "?";
                 throw new Exception($"WeatherController: Request failed - {ex.Message}");
             }
+
             UpdateView();
         }
 
         private void UpdateWeatherData(WeatherPeriod weatherPeriod)
         {
-            _weatherModel.CurrentWeather = $"{weatherPeriod.Name} - {weatherPeriod.Temperature}{weatherPeriod.TemperatureUnit}";
-            _weatherModel.WeatherIcon = GetWeatherIcon(weatherPeriod.Icon);
+            _weatherModel.CurrentWeather =
+                $"{weatherPeriod.Name} - {weatherPeriod.Temperature}{weatherPeriod.TemperatureUnit}";
+            _weatherModel.WeatherIcon = GetWeatherIconFromConfig(weatherPeriod.Icon);
         }
 
         private void UpdateView()
@@ -100,44 +101,20 @@ namespace App.Weather.Core
             _weatherView.UpdateWeatherDisplay(_weatherModel.CurrentWeather, _weatherModel.WeatherIcon);
         }
 
-        private string GetWeatherIcon(string iconUrl)
-        {
-            if (string.IsNullOrEmpty(iconUrl))
-            {
-                return "default";
-            }
-
-            string iconUrlLower = iconUrl.ToLower();
-
-            if (iconUrlLower.Contains("skc") || iconUrlLower.Contains("few") || iconUrlLower.Contains("sunny") || iconUrlLower.Contains("clear"))
-                return "sunny";
-
-            if (iconUrlLower.Contains("sct") || iconUrlLower.Contains("bkn") || iconUrlLower.Contains("cloud"))
-                return "cloudy";
-
-            if (iconUrlLower.Contains("ovc") || iconUrlLower.Contains("fog"))
-                return "cloudy";
-
-            if (iconUrlLower.Contains("rain") || iconUrlLower.Contains("shower"))
-                return "rainy";
-
-            if (iconUrlLower.Contains("snow") || iconUrlLower.Contains("cold"))
-                return "snowy";
-
-            if (iconUrlLower.Contains("tsra") || iconUrlLower.Contains("thunder"))
-                return "rainy";
-
-            if (iconUrlLower.Contains("wind"))
-                return "cloudy";
-
-            return "default";
-        }
-
         private void CancelPendingRequests()
         {
             _weatherRequestCts?.Cancel();
             _weatherRequestCts?.Dispose();
             _weatherRequestCts = null;
+        }
+
+        private string GetWeatherIconFromConfig(string iconUrl)
+        {
+            if (string.IsNullOrEmpty(iconUrl))
+                return _weatherConfig.defaultEffect?.name ?? "default";
+
+            var effect = _weatherConfig.GetWeatherEffect(iconUrl);
+            return effect?.name ?? _weatherConfig.defaultEffect?.name ?? "default";
         }
 
         public void Dispose()
